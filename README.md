@@ -41,10 +41,10 @@ GiantSteps Tempo Dataset - Collection of tempo annotations for 664 electronic da
 - Integrity of WIP folder structure and file structure
   
 ## 7. Timeline
-Weeks 1-2: Dataset preparation and basic audio extraction implementation
-Weeks 3-4: Beat tracking and algorithm evaluation
-Week 5: Beat Saber WIP automation
-Week 6: Final testing and presentation preperation
+Weeks 1-2: Dataset preparation and basic audio extraction implementation\
+Weeks 3-4: Beat tracking and algorithm evaluation\
+Week 5: Beat Saber WIP automation\
+Week 6: Final testing and presentation preperation\
 
 ## 8. Related Work
 
@@ -56,18 +56,20 @@ Week 6: Final testing and presentation preperation
 Martin Arano Gabelsberger
 Objective 1: Implement a tempo estimation system to detect BPM and beat timestamps in audio files
 
-PI1 (basic): Load and preprocess audio files
-PI2 (basic): Integrate existing beat tracking algorithms, such as madmom, to estimate BPM and detect beat timestamps
-PI3 (expected): generate a beat grid from the estimated beat timestamps and visualize it
-PI4 (expected): Generate a silence offset to align audio with beat grid
-PI5 (advanced): Implement half-time and double-time error detection
+PI1 (basic): Load and preprocess audio files\
+PI2 (basic): Integrate existing beat tracking algorithms, such as madmom, to estimate BPM and detect beat timestamps\
+PI3 (expected): generate a beat grid from the estimated beat timestamps and visualize it\
+PI4 (expected): Generate a silence offset to align audio with beat grid\
+PI5 (advanced): Implement half-time and double-time error detection\
 
 Objective 2: Implement a pipeline that creates template Beat Saber WIP folders
 
-PI1 (basic): Automatically create a template folder with the required metadata and file structure with the intended ChroMapper workflow
-PI2 (basic): Convert supported audio files to the OGG format and add it to the project
-PI3 (expected): Apply the estimated offset during conversion to preserve correct beat alignment
-PI4 (expected): Insert the estimated BPM into the appropiate song metadata in the project files
-PI5 (advanced): Create a visual menu to customize project names, output directories, and metadata options
+PI1 (basic): Automatically create a template folder with the required metadata and file structure with the intended ChroMapper workflow\
+PI2 (basic): Convert supported audio files to the OGG format and add it to the project\
+PI3 (expected): Apply the estimated offset during conversion to preserve correct beat alignment\
+PI4 (expected): Insert the estimated BPM into the appropiate song metadata in the project files\
+PI5 (advanced): Create a visual menu to customize project names, output directories, and metadata options\
 
 ## 10. References
+
+(To Be Added)
