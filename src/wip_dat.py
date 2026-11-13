@@ -42,6 +42,5 @@ def create_dat(audio: Audio, bpm: float, out: str):
     info = create_info(Path(audio.path), bpm)
 
     f = Path(out) / "info.dat"
-    print(f)
     with open(f, mode='w', encoding='utf-8') as file:
         json.dump(info, file, indent=2)
