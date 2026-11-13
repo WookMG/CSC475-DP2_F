@@ -8,7 +8,7 @@ import warnings
 import csv
 
 AUDIO_SUFFIX = [".mp3", ".wav", ".ogg", ".flac"]
-METHODS = ["madmom", "librosa"]
+METHODS = ["madmom", "librosa", "stem"]
 TOL = 0.04
 
 def acc1(ref, est, tol=TOL):
