@@ -19,6 +19,7 @@ class Audio:
     
 def load_audio(path, srate=44100) -> Audio:
     path = Path(path)
+    
     if not path.is_file():
         raise FileNotFoundError(path)
     if path.suffix.lower() not in SUPPORTED:
