@@ -7,14 +7,18 @@ import soundfile
 
 def convert_audio_ogg(audio: Audio, offset: float) ->  Audio:
     (x,sr) = librosa.load(audio.path, sr=audio.srate, mono=False)
-    silence_x = int(offset * sr)
+    shift = round(offset * sr)
     
     # add silence
     # if stereo/multi channel, transpose
-    if x.ndim == 1: 
-        x = np.pad(x, (silence_x, 0), mode="constant")
+    
+    if shift >= 0:
+        pad = (shift, 0) if x.ndim == 1 else ((0, 0), (shift, 0))
+        x = np.pad(x, pad, mode="constant")
     else:
-        x = np.pad(x, ((0, 0), (silence_x, 0)), mode="constant")
+        x = x[..., -shift:]
+    
+    if x.ndim > 1:
         x = np.ascontiguousarray(x.T)
 
     audio_path = Path(audio.path).stem + ".ogg"

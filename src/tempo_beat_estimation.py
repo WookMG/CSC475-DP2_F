@@ -1,8 +1,8 @@
 from madmom.features.beats import RNNBeatProcessor, DBNBeatTrackingProcessor
 from madmom.features.tempo import TempoEstimationProcessor
-import scipy.signal
 from src.audio_loader import Audio
 
+import scipy.signal
 import numpy as np
 import librosa
 import scipy
@@ -13,13 +13,12 @@ FPS = 100
 
 class TBEstimate:
     def __init__(self, bpm: float, beats: np.ndarray, offset: float, method: str):
-        self.bpm = bpm
         self.beats = beats
-        self.offset = offset
+        self.raw_bpm = bpm
+        self.raw_offset = float(offset)
+        self.rounded_bpm = int(round(self.raw_bpm))
+        self.grid_offset = compute_grid_offset(self.beats, self.rounded_bpm)
         self.method = method
-    
-    def __repr__(self):
-        return f"TBAnalysis(bpm={self.bpm}, beats={len(self.beats)}, offset={self.offset}ms, method={self.method})"
 
 def mm_e(audio: Audio) -> TBEstimate:
     act = RNNBeatProcessor()(str(audio.path))
@@ -32,7 +31,7 @@ def mm_e(audio: Audio) -> TBEstimate:
     return TBEstimate(bpm, beats, compute_offset(beats), "madmom")
 
 def lbr_e(audio: Audio) -> TBEstimate:
-    tempo, beats = librosa.beat.beat_track(y=audio.samples, sr=audio.srate)
+    tempo, beats = librosa.beat.beat_track(y=audio.samples, sr=audio.srate, units="time")
     bpm = tempo[0]
 
     return TBEstimate(bpm, beats, compute_offset(beats), "librosa")
@@ -104,8 +103,8 @@ def stem_e(audio: Audio) -> TBEstimate:
         best = np.argmax(total)
         return int(cand[best]), scores[best][2]
 
-    results = [best_lag(w, cand) for w, cand in zip(acc_frames, cands) if len(cand)]
-    L, _ = zip(*results)
+    results = [(i, *best_lag(w, cand)) for i, (w, cand) in enumerate(zip(acc_frames, cands)) if len(cand)]
+    L = [P for _,P,_ in results]
 
     # Accumulation and overall estimate
     def gaus_accumulate(L, sigma=10.0):
@@ -116,16 +115,26 @@ def stem_e(audio: Audio) -> TBEstimate:
         return G
     
     L = int(np.argmax(gaus_accumulate(L)))
-    bpm_base = 60*fs / L
-    bpm = bpm_base * 2 if bpm_base < 100 else bpm_base
+    bpm = 60*fs / L
     
     # Beat Tracking
-    beats = []
-    for i, (P, phase) in enumerate(results):
-        win_start = i*hop
-        beats.extend(win_start+np.arange(phase, auto_corr_win, P))
+    period = 60*fs / bpm
+
+    ang = []
+    for i,P,phi in results:
+        if abs(P-L) <= 0.05*L and i*hop < 30*fs:
+            ang.append(2*np.pi*((i*hop + phi)%period) / period)
+
+    if not ang:
+        return TBEstimate(bpm, np.array([]), 0.0, "stem")
     
-    beats = np.unique(beats) / fs
+    ang = np.angle(np.mean(np.exp(1j * np.array(ang))))
+    phase = (ang%(2*np.pi)) * period / (2*np.pi)
+
+    k = np.arange(0, int((len(oss)-phase)/period))
+    beat_i = phase + k*period
+    beats = (beat_i - 7) / fs + (oss_win/2) / audio.srate
+
     return TBEstimate(bpm, beats, compute_offset(beats), "stem")
 
 def compute_offset(beats: np.ndarray) -> float:
@@ -138,6 +147,19 @@ def compute_offset(beats: np.ndarray) -> float:
     n = np.concatenate([[0], np.cumsum(steps)])
 
     period, phase = np.polyfit(n, beats, 1)
+    return float((-phase)%period)
+
+def compute_grid_offset(beats: np.ndarray, bpm: int) -> float:
+    if len(beats) < 2 or bpm <= 0:
+        return 0.0
+
+    period = 60.0 / bpm
+
+    early_beats = beats[beats <= beats[0] + 30]
+    phase_angles = 2 * np.pi * early_beats / period
+    phase = np.angle(np.mean(np.exp(1j * phase_angles)))
+    phase = (phase % (2 * np.pi)) * period / (2 * np.pi)
+
     return float((-phase)%period)
 
 def estimate_method(method: str, audio: Audio) -> TBEstimate:

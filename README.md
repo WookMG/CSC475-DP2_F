@@ -13,9 +13,9 @@ Primary Goal:
 - Develop an automated system that estimates the BPM of an audio file and creates a beat grid and silence offset using audio signal proccessing and beat tracking algorithms.
 
 Additional Goals:
-- Support a wide variety of audio file formats (MP3, WAV,OGG, FLAC, etc.)
+- Support a wide variety of audio file formats (MP3, WAV, OGG, FLAC, etc.)
 - Create a visual application to display the beat timeline and spectogram of the audio
-- Automaticall create a Beat Saber WIP template folder containing the source audio converted to be used by Beat Saber, and the estimated BPM
+- Automatically create a Beat Saber WIP template folder containing the source audio converted to be used by Chromapper, and the estimated BPM
   
 ## 3. Dataset Description
 GTZAN Tempo and Beat Annotations Dataset - Collection of tempo annotations for the GTZAn Genre Collection
@@ -31,7 +31,7 @@ GiantSteps Tempo Dataset - Collection of tempo annotations for 664 electronic da
   
 ## 5. Tools and Technologies
 - Python - Main programming language
-- madmom - Music infromation retrieval algorithms for tempo estimation and beat tracking
+- madmom - Music information retrieval algorithms for tempo estimation and beat tracking
 - ChroMapper - Beat Saber Mapping tool that allows the editing of map metadata through a visual interface
 
 ## 6. Evaluation Metrics
@@ -39,7 +39,7 @@ GiantSteps Tempo Dataset - Collection of tempo annotations for 664 electronic da
 - Half-time/Double-time Error Rate
 - Estimated Silence Offset Accuracy
 - Integrity of WIP folder structure and file structure
-  
+   
 ## 7. Timeline
 Weeks 1-2: Dataset preparation and basic audio extraction implementation\
 Weeks 3-4: Beat tracking and algorithm evaluation\
