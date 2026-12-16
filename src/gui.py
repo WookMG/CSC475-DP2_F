@@ -492,33 +492,37 @@ class Window(QtWidgets.QMainWindow):
         self.offset_field.blockSignals(False)
         self.draw_grid()
 
-    #TODO learn
     def draw_grid(self):
         if self.audio is None: return
 
         t = np.arange(self.first_beat(), len(self.audio.samples) / self.audio.srate, 60 / self.bpm)
         self.beat_times = t
+
         is_measure = np.arange(len(t)) % 4 == 0
         for curve, times in ((self.measures, t[is_measure]), (self.grid, t[~is_measure])):
             curve.setData(np.tile([-1.1, 1.1], len(times)), np.repeat(times, 2), connect="pairs")
         self.draw_labels()
+
         self.lead = max(int(-self.first_beat() * self.audio.srate), 0)
         times = np.maximum(t + self.lead / self.audio.srate, 0)
         length = len(self.audio.samples) + self.lead
+
         self.clicks = (librosa.clicks(times=times[times >= 0], sr=self.audio.srate, length=length, click_freq=1500, click_duration=0.02) if len(times) else np.zeros(length))
 
-    #TODO learn
     def draw_labels(self):
         if self.audio is None or not len(self.beat_times): return
+
         top, bottom = self.plot.viewRange()[1]
         self.grid.setVisible((bottom - top) * self.bpm / 60 <= 18)
 
         downbeats = self.beat_times[::4]
         visible = np.flatnonzero((downbeats >= top) & (downbeats <= bottom))
+        
         while len(self.labels) < len(visible):
             label = pg.TextItem(color="w", anchor=(1, 0.5))
             self.plot.addItem(label, ignoreBounds=True)
             self.labels.append(label)
+
         for i, label in enumerate(self.labels):
             label.setVisible(i < len(visible))
             if i < len(visible):
@@ -588,6 +592,7 @@ class Window(QtWidgets.QMainWindow):
 
     #TODO Interesting
     def callback(self, out, frames, time_info, status):
+        # gives sound device data to play, and stops it once playback pos is farther than len(samples)
         pos = self.playback_pos
         music = self.window_of(self.audio.samples, pos, frames)
         mix = (self.music_volume / self.loudest * music).astype(np.float32)
@@ -601,9 +606,13 @@ class Window(QtWidgets.QMainWindow):
         if self.playback_pos >= len(samples): raise sd.CallbackStop
 
     def window_of(self, data, start, frames):
+        # returns array of frame samples
+        # if start or end of audio will pad with 0 to fill frame
         result = np.zeros(frames, dtype=np.float32)
+
         skip = min(max(-start, 0), frames)
         part = data[max(start, 0):max(start + frames, 0)]
+
         result[skip:skip + len(part)] = part
         return result
     
