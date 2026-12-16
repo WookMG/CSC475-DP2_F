@@ -17,12 +17,12 @@ def main(args):
         audio = audio_loader.load_audio(args.path)
         tbe = tempo_beat_estimation.estimate_method(args.method, audio)
 
-        print(f"Estimated BPM = {tbe.bpm:.2f}, rounded to {round(tbe.bpm)}. Computed Offset = {tbe.offset * 1000:.2f}ms")
-        tbe.bpm = round(tbe.bpm)
+        print(f"Estimated BPM = {tbe.raw_bpm:.2f}, rounded to {tbe.rounded_bpm}. Computed Offset = {tbe.grid_offset * 1000:.2f}ms")
 
         print(f"\nCreating WIP folder and metadata at {Path(args.out_path) / Path(args.path).stem}")
-        beat_saber.create_wip(args, audio, tbe)
-
+        properties = {"bpm": tbe.rounded_bpm}
+        beat_saber.create_wip(audio, tbe.grid_offset, properties, args.out_path)
+        
         print(f"Finished creating WIP folder")
 
 if __name__ == '__main__':
