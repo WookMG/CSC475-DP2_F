@@ -3,10 +3,11 @@ from pathlib import Path
 import json
 
 CHROMAPPER_VER = "0.13.892"
+MAP_VER = "2.1.0"
 
 def create_info(audio: Path, name, sub_name, author, creator, bpm) -> dict:
     return {
-        "_version" : "2.1.0",
+        "_version" : MAP_VER,
         "_songName" : name,
         "_songSubName" : sub_name,
         "_songAuthorName" : author,

@@ -323,12 +323,6 @@ class Window(QtWidgets.QMainWindow):
         
         return action
     
-    def wave_item(self, colour):
-        item = QtWidgets.QGraphicsPathItem()
-        item.setBrush(pg.mkBrush(colour))
-        item.setPen(pg.mkPen(None))
-        return item
-    
     def add_volume_box(self, menu, label, attribute):
         widget = QtWidgets.QWidget()
         row = QtWidgets.QHBoxLayout(widget)
@@ -547,7 +541,7 @@ class Window(QtWidgets.QMainWindow):
         secs, ms = divmod(ms, 1000)
         return f"{sign}{minutes:02d}:{secs:02d}.{ms:03d}"
     
-    #TODO LEARN
+    #TODO Interesting
     def build_wave(self, size):
         for item in self.tiles:
             self.plot.removeItem(item)
@@ -557,6 +551,8 @@ class Window(QtWidgets.QMainWindow):
         samples = self.audio.samples
         edges = np.arange(0, len(samples), size)
         counts = np.diff(np.append(edges, len(samples)))
+        # reduceat applies maximum and add to each slice of edges, where edges is when each bin starts
+        # we divide by loudest to normalize 
         peak = np.maximum.reduceat(np.abs(samples), edges) / self.loudest
         rms = np.sqrt(np.add.reduceat(samples ** 2, edges) / counts) / self.loudest
         t = (edges + counts / 2) / self.audio.srate
@@ -572,16 +568,25 @@ class Window(QtWidgets.QMainWindow):
                 self.plot.addItem(item, ignoreBounds=True)
                 self.tiles.append(item)
 
+    def wave_item(self, colour):
+        item = QtWidgets.QGraphicsPathItem()
+        item.setBrush(pg.mkBrush(colour))
+        item.setPen(pg.mkPen(None))
+        return item
+    
     def draw_wave(self, *_):
         if self.audio is None: return
         view = self.plot.getViewBox()
         top, bottom = view.viewRange()[1]
         pixels = max(int(view.height() * self.devicePixelRatioF()), 100)
+        # bundle up the samples found in a pixel into bins to be drawn
+        # example: 10s visible, 44100 hz and 1000 pixels, 441000 samples / 100 so 441 samples per bin
         size = max(round((bottom - top) * self.audio.srate / pixels), 1)
         if not self.tile_size or abs(size - self.tile_size) > self.tile_size * 0.01: self.build_wave(size)
 
         self.draw_labels()
 
+    #TODO Interesting
     def callback(self, out, frames, time_info, status):
         pos = self.playback_pos
         music = self.window_of(self.audio.samples, pos, frames)
