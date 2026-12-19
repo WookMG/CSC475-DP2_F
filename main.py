@@ -4,7 +4,7 @@ from src import audio_loader, tempo_beat_estimation, beat_saber, gui
 
 import warnings
 
-DEFAULT_OUT_PATH = './output'
+DEFAULT_OUT_PATH = ''
 
 def main(args):
 
