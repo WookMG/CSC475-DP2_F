@@ -4,7 +4,7 @@ from src import audio_loader, tempo_beat_estimation, beat_saber, gui
 
 import warnings
 
-DEFAULT_OUT_PATH = 'C:/Users/Martin Arano/Documents/BSManager/BSInstances/1.40.8/Beat Saber_Data/CSC475WIPs'
+DEFAULT_OUT_PATH = ''
 
 def main(args):
 
